@@ -1,0 +1,9 @@
+          method  silhouette     DB  n_segments  median_seg_s  min_class_size
+0         KMeans       0.482  1.000        1146         146.0            7452
+1            GMM       0.304  1.543        1080         121.0            5221
+2            HMM       0.317  1.584        1094         186.0            1645
+3  KMeans+smooth       0.469  1.023         539         436.0            7284
+4     GMM+smooth       0.304  1.615         490         446.0            3189
+5     HMM+smooth       0.330  1.537         636         346.0            1515
+KMeans seed ARI 0.9989574046272135
+ARI between methods {'KMeans-GMM': 0.593, 'KMeans-HMM': 0.601, 'GMM-HMM': 0.68}

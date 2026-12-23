@@ -1,0 +1,23 @@
+import numpy as np, pandas as pd
+from plotstyle import *
+import matplotlib.dates as md
+df=pd.read_parquet('clean.parquet'); raw=pd.read_pickle('raw.pkl')
+a,b=pd.Timestamp('2026-05-09 04:00'),pd.Timestamp('2026-05-09 10:00')
+k=(raw.Time>=a)&(raw.Time<b)
+fig,ax=plt.subplots(figsize=(7,3.4))
+ax.plot(raw.Time[k],raw.WedgePosition[k],color=PAL[0],lw=1.3)
+ax.axhline(0.85,color='#191919',lw=1,ls='--'); ax.text(pd.Timestamp('2026-05-09 08:15'),0.69,'порог 0,85',ha='left',color='#191919')
+ax.annotate('клинья закрыты, но\nдатчик показывает 0,74',xy=(pd.Timestamp('2026-05-09 07:33'),0.74),xytext=(pd.Timestamp('2026-05-09 05:25'),0.25),arrowprops=dict(arrowstyle='-',color='#666666'),color='#191919',fontsize=9)
+ax.set_ylim(-0.15,2.05); ax.xaxis.set_major_formatter(md.DateFormatter('%H:%M'))
+ax.set_title('Датчик клиньев 9 мая, сырые значения',loc='left')
+fig.savefig('fig/s_wedge_sensor.png'); plt.close(fig)
+deep=(df.HL<20)&(df.WedgePosition<.5)&((df.Depth-df.BitPosition)>100)
+day=df.Time.dt.strftime('%d.%m')
+sh=(df.Load[deep]>5).groupby(day).mean()*100; n=deep.groupby(day).sum()
+print(pd.DataFrame({'share':sh.round(1),'n':n,'med_nonzero':df.Load[deep&(df.Load>5)].groupby(day).median().round(1)}))
+fig,ax=plt.subplots(figsize=(7,3.4))
+ax.bar(sh.index,sh.values,color=PAL[0],width=0.6)
+for x,v in zip(sh.index,sh.values): ax.text(x,v+2,f'{v:.0f}',ha='center',color='#191919')
+ax.set_ylim(0,115); ax.grid(axis='x',visible=False)
+ax.set_title('Колонна на клиньях: доля точек, где Load > 5, %',loc='left')
+fig.savefig('fig/s_load_sensor.png'); plt.close(fig)
